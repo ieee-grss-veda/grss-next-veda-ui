@@ -18,8 +18,11 @@ test.describe('every page loads and renders its main content', () => {
         await expect(locator).toBeVisible();
       }
       // Let late client effects (data fetches, map init) report errors
-      // before the fixture checks the console.
-      await page.waitForLoadState('networkidle').catch(() => {});
+      // before the fixture checks the console. Capped well under the test
+      // timeout: a map page may never go idle, and that alone must not fail it.
+      await page
+        .waitForLoadState('networkidle', { timeout: 15_000 })
+        .catch(() => {});
     });
   }
 });
