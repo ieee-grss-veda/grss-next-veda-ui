@@ -41,6 +41,11 @@ export const KNOWN_CONSOLE_ISSUES: { id: string; re: RegExp; text: string }[] =
       re: /`DialogContent` requires a `DialogTitle`/,
       text: 'the mobile menu Sheet (app/components/common/header.tsx) has no SheetTitle, so Radix warns the dialog has no accessible name',
     },
+    {
+      id: 'gold-mining-raster-layers',
+      re: /this\.rasterLayers\.map is not a function/,
+      text: 'gold-mining story map layers crash: the titiler-cmr endpoint on staging.openveda.cloud (NDVI, NDTI, NSMI and false-colour layers in hls_2.0.mdx) returns "raster_layers": {}, which mapbox-gl cannot read',
+    },
   ];
 
 const TOUR_KEY = 'grss-veda-tour-completed';
