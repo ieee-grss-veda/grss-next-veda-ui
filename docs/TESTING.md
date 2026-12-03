@@ -26,7 +26,7 @@ yarn e2e:ui                       # interactive UI mode
 
 A green run means "nothing new broke", not "no bugs". Existing app problems are tolerated so CI can stay green, and every run says so:
 
-- Each tolerated problem is recorded as a `known-issue` annotation on the test (visible in the HTML report), and the end of every run prints a `KNOWN ISSUES` list and a `SKIPPED` list with reasons. `e2e_result/index.html` shows a "Known issues" count per run, and on GitHub Actions the same lists are written to the run's job summary.
+- Each tolerated problem is recorded as a `known-issue` annotation on the test (visible in the HTML report), and the end of every run prints a `KNOWN ISSUES` list and a `SKIPPED` list with reasons. `e2e_result/index.html` shows a "Known issues" count per run, and on GitHub Actions the same lists are written to the run's job summary. When tests fail, the job summary also gets a **Failed tests** table with each test's name and the start of its error, with Mapbox tokens redacted.
 - Accessibility pages that are not scanned show up as skipped tests with the reason, instead of being absent.
 - **Strict mode** shows the true state: `yarn e2e:strict` stops tolerating known issues, so the HTTP 500, the mobile menu warning and the known axe violations fail like any other bug.
 
