@@ -57,7 +57,7 @@ export const PAGES: PageSpec[] = [
   {
     name: 'about',
     path: '/about',
-    ready: h1('About GRSS VEDA'),
+    ready: h1('About GRSS VEDA (broken on purpose)'),
   },
   {
     name: 'data catalog',
