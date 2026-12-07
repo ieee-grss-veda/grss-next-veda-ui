@@ -48,7 +48,6 @@ export default function GetStartedSection() {
           id='get-started-heading'
           headingClassName='text-white'
           subheadingClassName='text-white'
-          subheadingStyle={{ opacity: 0.95 }}
         />
 
         <div className='grid md:grid-cols-3 gap-8 max-w-5xl mx-auto'>
