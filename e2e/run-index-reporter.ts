@@ -38,8 +38,11 @@ const MAX_ERROR_LENGTH = 200;
 // The summary page is public, so strip tokens before anything is written.
 const redact = (s: string) =>
   s
-    .replace(/access_token=[^&\s"'|)\]]+/g, 'access_token=***')
-    .replace(/\b[pst]k\.[\w-]+(\.[\w-]+)*/g, 'pk.***');
+    // `%3D` and `%26`: a Mapbox URL nested in another URL's query string.
+    .replace(/access_token(=|%3D)[^&%\s"'|)\]]+/gi, 'access_token$1***')
+    // Any other form. No `\b`: after `%3D` or `%2F` there is no word boundary.
+    // `eyJ` (how a Mapbox token's payload starts) keeps ordinary text safe.
+    .replace(/[pst]k\.eyJ[\w-]+(\.[\w-]+)*/g, 'pk.***');
 
 /**
  * The first line of the error, plus the `Locator:` line when there is one (the
@@ -61,15 +64,23 @@ const shortError = (message: string) => {
 };
 
 const toFailure = (test: TestCase): Failure => {
-  const message = test.results[test.results.length - 1]?.error?.message;
+  // `outcome()` ignores interrupted results, so skip them here too.
+  const results = test.results.filter((r) => r.status !== 'interrupted');
+  const result = results[results.length - 1];
+  // A thrown non-Error sets `value` instead of `message`.
+  const message = result?.error?.message ?? result?.error?.value;
+  // A `test.fail()` test that passed: its known bug seems to be fixed.
+  const unexpectedPass =
+    test.expectedStatus === 'failed' && result?.status === 'passed';
   return {
     // titlePath() is: root, project, file, describe blocks..., test title.
     test: test.titlePath().slice(3).join(' › '),
     project: test.parent.project()?.name ?? '',
-    error: message
-      ? shortError(message)
-      : // A `test.fail()` test that passed: its known bug seems to be fixed.
-        'passed, but was expected to fail',
+    error: unexpectedPass
+      ? 'passed, but was expected to fail'
+      : message
+        ? shortError(message)
+        : (result?.status ?? 'failed'),
   };
 };
 
