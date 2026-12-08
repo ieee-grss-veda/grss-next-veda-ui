@@ -6,6 +6,7 @@ import type {
   FullResult,
   Reporter,
   Suite,
+  TestCase,
 } from '@playwright/test/reporter';
 
 type RunMeta = {
@@ -28,6 +29,60 @@ type RunMeta = {
 };
 
 type Options = { root: string; runDir: string };
+
+type Failure = { test: string; project: string; error: string };
+
+const MAX_ERROR_LENGTH = 200;
+
+// Error text can quote a request URL, and Mapbox URLs carry the access token.
+// The summary page is public, so strip tokens before anything is written.
+const redact = (s: string) =>
+  s
+    // `%3D` and `%26`: a Mapbox URL nested in another URL's query string.
+    .replace(/access_token(=|%3D)[^&%\s"'|)\]]+/gi, 'access_token$1***')
+    // Any other form. No `\b`: after `%3D` or `%2F` there is no word boundary.
+    // `eyJ` (how a Mapbox token's payload starts) keeps ordinary text safe.
+    .replace(/[pst]k\.eyJ[\w-]+(\.[\w-]+)*/g, 'pk.***');
+
+/**
+ * The first line of the error, plus the `Locator:` line when there is one (the
+ * first line alone does not say what was missing). Redacted before it is cut,
+ * so a cut can never leave part of a token that no longer matches.
+ */
+const shortError = (message: string) => {
+  const lines = message
+    // eslint-disable-next-line no-control-regex
+    .replace(/\u001b\[[0-9;]*m/g, '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const locator = lines.find((l) => l.startsWith('Locator:'));
+  const text = redact([lines[0], locator].filter(Boolean).join(' · '));
+  return text.length > MAX_ERROR_LENGTH
+    ? `${text.slice(0, MAX_ERROR_LENGTH)}…`
+    : text;
+};
+
+const toFailure = (test: TestCase): Failure => {
+  // `outcome()` ignores interrupted results, so skip them here too.
+  const results = test.results.filter((r) => r.status !== 'interrupted');
+  const result = results[results.length - 1];
+  // A thrown non-Error sets `value` instead of `message`.
+  const message = result?.error?.message ?? result?.error?.value;
+  // A `test.fail()` test that passed: its known bug seems to be fixed.
+  const unexpectedPass =
+    test.expectedStatus === 'failed' && result?.status === 'passed';
+  return {
+    // titlePath() is: root, project, file, describe blocks..., test title.
+    test: test.titlePath().slice(3).join(' › '),
+    project: test.parent.project()?.name ?? '',
+    error: unexpectedPass
+      ? 'passed, but was expected to fail'
+      : message
+        ? shortError(message)
+        : (result?.status ?? 'failed'),
+  };
+};
 
 const git = (args: string) => {
   try {
@@ -114,7 +169,11 @@ export default class RunIndexReporter implements Reporter {
     );
     this.writeIndex();
 
-    this.writeStepSummary(meta);
+    const failures = this.suite
+      .allTests()
+      .filter((t) => t.outcome() === 'unexpected')
+      .map(toFailure);
+    this.writeStepSummary(meta, failures);
 
     const report = path.resolve(this.options.runDir, 'report');
     // The end-of-run summary makes tolerated problems and skips impossible to
@@ -147,14 +206,19 @@ export default class RunIndexReporter implements Reporter {
 
   /**
    * On GitHub Actions, append a Markdown summary to $GITHUB_STEP_SUMMARY so the
-   * result, known issues and skips show on the run page, not only in the log.
-   * No-op everywhere else.
+   * result, failures, known issues and skips show on the run page, not only in
+   * the log. No-op everywhere else.
    */
-  private writeStepSummary(meta: RunMeta) {
+  private writeStepSummary(meta: RunMeta, failures: Failure[]) {
     const file = process.env.GITHUB_STEP_SUMMARY;
     if (!file) return;
 
-    const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+    const cell = (s: string) =>
+      s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/\|/g, '\\|')
+        .replace(/\r?\n/g, ' ');
     const ok = meta.status === 'passed' && meta.failed === 0;
     const lines: string[] = [
       `## E2E results ${ok ? '✅' : '❌'}${meta.strict ? ' (strict)' : ''}`,
@@ -163,6 +227,18 @@ export default class RunIndexReporter implements Reporter {
       '',
     ];
 
+    if (failures.length) {
+      lines.push(
+        `### ❌ Failed tests (${failures.length})`,
+        '',
+        '| Test | Project | Error |',
+        '| --- | --- | --- |',
+        ...failures.map(
+          (f) => `| ${cell(f.test)} | ${cell(f.project)} | ${cell(f.error)} |`,
+        ),
+        '',
+      );
+    }
     if (meta.knownIssues.length) {
       lines.push(
         `### ⚠️ Known issues (${meta.knownIssues.length})`,
