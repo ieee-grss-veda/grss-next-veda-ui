@@ -17,6 +17,14 @@ These variables configure general API endpoints and settings that are safe to be
     NEXT_PUBLIC_API_RASTER_ENDPOINT='https://openveda.cloud/api/raster'
     ```
 
+- **`NEXT_PUBLIC_API_TITILER_CMR_ENDPOINT`**
+    Defines the tile service for NASA CMR datasets (HLS). Dataset files use it as `${NEXT_PUBLIC_API_TITILER_CMR_ENDPOINT}`. The build fails if it is missing. To use another variable this way, add it to `getContentEnv` in `app/content/utils/mdx.ts`.
+
+    Example:
+    ```env
+    NEXT_PUBLIC_API_TITILER_CMR_ENDPOINT='https://api.dev.veda.grss.cloud/titiler-cmr'
+    ```
+
 ### `.env variables`
 
 These variables are specific to each developer’s local environment and often contain sensitive information like API keys or tokens. They should not be committed to version control. Instead, developers should copy the provided sample `.env.local.sample` file and rename it to `.env.local.`

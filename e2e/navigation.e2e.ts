@@ -1,8 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect, waitForHydration } from './fixtures';
 import { HAS_MAPBOX_TOKEN, NO_MAPBOX_REASON } from './env';
-import { expectKnownBug } from './known-issues';
-import { VIZ_APP_500, card } from './pages';
+import { card } from './pages';
 
 const MAIN_NAV = [
   { name: 'Data Catalog', path: '/data-catalog', needsMapbox: false },
@@ -138,7 +137,6 @@ test.describe('page-to-page flows', () => {
   test('exploration search for a viz-app dataset redirects', async ({
     page,
   }) => {
-    expectKnownBug(VIZ_APP_500.id, VIZ_APP_500.text);
     await gotoHydrated(page, '/exploration?search=ms-buildings');
     await expect(page).toHaveURL(
       /\/explore\/deckgl-vector-tiles\/ms-buildings$/,

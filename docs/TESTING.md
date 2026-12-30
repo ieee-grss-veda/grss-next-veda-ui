@@ -28,7 +28,7 @@ A green run means "nothing new broke", not "no bugs". Existing app problems are 
 
 - Each tolerated problem is recorded as a `known-issue` annotation on the test (visible in the HTML report), and the end of every run prints a `KNOWN ISSUES` list and a `SKIPPED` list with reasons. `e2e_result/index.html` shows a "Known issues" count per run, and on GitHub Actions the same lists are written to the run's job summary. When tests fail, the job summary also gets a **Failed tests** table with each test's name and the start of its error, with Mapbox tokens redacted.
 - Accessibility pages that are not scanned show up as skipped tests with the reason, instead of being absent.
-- **Strict mode** shows the true state: `yarn e2e:strict` stops tolerating known issues, so the HTTP 500, the mobile menu warning and the known axe violations fail like any other bug.
+- **Strict mode** shows the true state: `yarn e2e:strict` stops tolerating known issues, so the mobile menu warning and the known axe violations fail like any other bug.
 
 ### E2E results: every run is kept
 
@@ -114,9 +114,7 @@ Every test, automatically:
 
 The suite records existing app bugs so it is green today and fails on new problems. Fix these in the app, then delete the entry:
 
-| Issue                                                                                                                                                                                                                                                    | Where it is recorded                                                                    |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `/explore/deckgl-vector-tiles/ms-buildings` returns **HTTP 500** on a direct load in production builds (`ReferenceError: window is not defined` during server render). Client-side navigation to it works.                                               | `VIZ_APP_500` in `e2e/pages.ts` (tests marked `test.fail`, so they turn red once fixed) |
-| Mobile menu `Sheet` has no `SheetTitle` (Radix "`DialogContent` requires a `DialogTitle`" warning)                                                                                                                                                       | `KNOWN_CONSOLE_ISSUES` in `e2e/fixtures.ts`                                             |
-| axe violations: `nested-interactive` (home), `button-name`, `color-contrast`, `list`, `listitem` (data catalog), `color-contrast`, `svg-img-alt` (stories), mostly from veda-ui markup                                                                   | `KNOWN_A11Y_ISSUES` in `e2e/a11y.e2e.ts`                                                |
-| `story: gold-mining` logs `this.rasterLayers.map is not a function`: the `titiler-cmr` endpoint on `staging.openveda.cloud` (NDVI, NDTI, NSMI and false-colour layers in `hls_2.0.mdx`) returns `"raster_layers": {}`, so those map layers fail to load. | `KNOWN_CONSOLE_ISSUES` in `e2e/fixtures.ts`                                             |
+| Issue                                                                                                                                                                                  | Where it is recorded                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Mobile menu `Sheet` has no `SheetTitle` (Radix "`DialogContent` requires a `DialogTitle`" warning)                                                                                     | `KNOWN_CONSOLE_ISSUES` in `e2e/fixtures.ts` |
+| axe violations: `nested-interactive` (home), `button-name`, `color-contrast`, `list`, `listitem` (data catalog), `color-contrast`, `svg-img-alt` (stories), mostly from veda-ui markup | `KNOWN_A11Y_ISSUES` in `e2e/a11y.e2e.ts`    |

@@ -39,11 +39,6 @@ export const card = (page: Page, title: string | RegExp) =>
     has: page.getByRole('heading', { level: 3, name: title }),
   });
 
-export const VIZ_APP_500: KnownBug = {
-  id: 'viz-app-500',
-  text: 'GET /explore/deckgl-vector-tiles/ms-buildings returns HTTP 500 in production builds: "ReferenceError: window is not defined" during server render (a browser-only module is imported on the server).',
-};
-
 export const PAGES: PageSpec[] = [
   {
     name: 'home',
@@ -124,7 +119,6 @@ export const PAGES: PageSpec[] = [
       }),
     alsoVisible: (page) => [page.locator('#ea-wrapper')],
     needsMap: true,
-    knownBug: VIZ_APP_500,
   },
 ];
 
@@ -138,4 +132,6 @@ export const NOT_FOUND_PATHS = [
   // `exploration` is a multi-dataset app and is not served under /explore.
   '/explore/exploration/ms-buildings',
   '/explore/deckgl-vector-tiles/not-a-dataset',
+  // A real dataset that is not configured for this app.
+  '/explore/deckgl-vector-tiles/hls_2.0',
 ];
