@@ -26,6 +26,28 @@ const DATASET_CONTENT_PATH = path.join(
 
 const md = markdownit();
 
+/**
+ * Settings that content files may use as `${NAME}` in their frontmatter.
+ * Each is read by its full name so Next.js inlines it at build time, and only
+ * public values belong here because metadata is sent to the browser.
+ */
+const getContentEnv = (): Record<string, string | undefined> => ({
+  NEXT_PUBLIC_API_TITILER_CMR_ENDPOINT:
+    process.env.NEXT_PUBLIC_API_TITILER_CMR_ENDPOINT,
+});
+
+function resolveEnv(value: string) {
+  return value.replace(/\$\{([A-Z0-9_]+)\}/g, (_, name) => {
+    const resolved = getContentEnv()[name];
+    if (!resolved) {
+      throw new Error(
+        `Content uses \${${name}}, but it is not set or not allowed. Set it in .env and list it in app/content/utils/mdx.ts.`,
+      );
+    }
+    return resolved;
+  });
+}
+
 export function parseAttributes(obj) {
   const mdxData = {
     ...obj,
@@ -68,7 +90,7 @@ export function parseAttributes(obj) {
             acc[key] = p;
             return acc;
           } else {
-            acc[key] = obj[key];
+            acc[key] = resolveEnv(obj[key]);
           }
         } else {
           acc[key] = obj[key];
