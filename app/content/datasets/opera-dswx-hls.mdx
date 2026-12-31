@@ -1,0 +1,121 @@
+---
+id: opera-dswx-hls
+name: 'OPERA Dynamic Surface Water Extent from HLS (DSWx-HLS)'
+featured: true
+description: "30 m surface water extent classified from Harmonized Landsat and Sentinel-2 imagery by NASA JPL's OPERA project, tiled on the fly from NASA Earthdata Cloud through titiler-cmr."
+media:
+  src: /images/dataset/dswx--dataset-cover.jpg
+  alt: OPERA DSWx-HLS water classification over the Mississippi River Delta, Louisiana, on October 11, 2024
+  author:
+    name: NASA JPL OPERA
+    url: https://www.jpl.nasa.gov/go/opera
+taxonomy:
+  - name: Source
+    values:
+      - NASA
+      - JPL
+  - name: Topics
+    values:
+      - Water Resources
+      - Floods
+      - Satellite Imagery
+infoDescription: |
+  ::markdown
+    - Temporal Extent: 2016 - present
+    - Temporal Resolution: Follows HLS acquisitions (~2-3 day revisit)
+    - Spatial Extent: Global land, excluding Antarctica
+    - Spatial Resolution: 30 m
+    - Data Units: Categorical water classes
+    - Data Type: Science-grade Level-3 product
+layers:
+  - id: opera-dswx-hls-wtr
+    type: cmr
+    stacCol: OPERA_L3_DSWX-HLS_V1_1.0
+    stacApiEndpoint: "https://cmr.earthdata.nasa.gov/stac/POCLOUD"
+    tileApiEndpoint: "https://api.dev.veda.grss.cloud/titiler-cmr/WebMercatorQuad/tilejson.json"
+    name: Surface Water Extent (WTR)
+    description: Water classification layer (B01_WTR) showing open water, partial surface water, snow/ice and cloud.
+    time_density: day
+    zoomExtent:
+      - 7
+      - 18
+    sourceParams:
+      concept_id: C2617126679-POCLOUD
+      backend: rasterio
+      bands_regex: B[0-9][0-9]_[A-Z]+
+      bands: B01_WTR
+      minzoom: 7
+      maxzoom: 18
+      colormap: '{"0":[0,0,0,0],"1":[0,0,255,255],"2":[180,213,244,255],"252":[0,255,255,255],"253":[175,175,175,255],"254":[0,0,0,0],"255":[0,0,0,0]}'
+    legend:
+      type: categorical
+      stops:
+        - color: "#0000ff"
+          label: Open water
+        - color: "#b4d5f4"
+          label: Partial surface water
+        - color: "#00ffff"
+          label: Snow / ice
+        - color: "#afafaf"
+          label: Cloud / cloud shadow
+---
+
+<Block>
+  <Prose>
+    **OPERA DSWx-HLS** maps the extent of surface water at 30 m resolution from every [Harmonized Landsat and Sentinel-2 (HLS)](/data-catalog/hls_2.0) scene. It is produced by NASA JPL's [Observational Products for End-Users from Remote Sensing Analysis (OPERA)](https://www.jpl.nasa.gov/go/opera) project and distributed by the [PO.DAAC](https://podaac.jpl.nasa.gov/) through NASA Earthdata Cloud.
+
+    Each granule covers one 109.8 km MGRS tile and carries ten Cloud Optimized GeoTIFF layers. The map below shows the primary water classification layer, `B01_WTR`. The tiles are rendered on request from the original files in Earthdata Cloud by titiler-cmr, so nothing is copied or pre-processed.
+
+    ## Dataset Details
+    - **Temporal Extent:** 2016 - present
+    - **Temporal Resolution:** Follows HLS acquisitions; about every 2-3 days at mid-latitudes, cloud permitting
+    - **Spatial Extent:** Global land, excluding Antarctica
+    - **Spatial Resolution:** 30 m
+    - **Tiling:** MGRS tiles, UTM projection
+    - **Format:** Cloud Optimized GeoTIFF, one file per layer
+    - **CMR Concept ID:** `C2617126679-POCLOUD`
+
+    ## Water Classes (`B01_WTR`)
+    | Value | Class |
+    | --- | --- |
+    | 0 | Not water |
+    | 1 | Open water |
+    | 2 | Partial surface water |
+    | 252 | Snow / ice |
+    | 253 | Cloud / cloud shadow |
+    | 254 | Ocean masked |
+    | 255 | Fill value (no data) |
+
+    Classes 0, 254 and 255 are transparent on the map.
+  </Prose>
+  <Figure>
+    <Map
+      datasetId='opera-dswx-hls'
+      layerId='opera-dswx-hls-wtr'
+      dateTime='2024-10-11'
+      zoom={8}
+      center={[-90.5, 29.55]}
+    />
+    <Caption
+      attrAuthor='NASA JPL OPERA'
+      attrUrl='https://www.jpl.nasa.gov/go/opera'
+    >
+      Open and partial surface water across the Mississippi River Delta, Louisiana, on October 11, 2024.
+    </Caption>
+  </Figure>
+</Block>
+
+<Block>
+  <Prose>
+    ## Common Applications
+    DSWx-HLS supports flood mapping, reservoir and lake monitoring, wetland dynamics and drought assessment. Because it shares the HLS revisit, it can track water extent changes over days rather than weeks. Its companion product, DSWx-S1, maps water from Sentinel-1 radar and sees through cloud.
+
+    ## Source and Attribution
+    DSWx-HLS is produced by the OPERA project at NASA's Jet Propulsion Laboratory, California Institute of Technology, and is freely available under the [NASA Earth science data policy](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies).
+
+    ## Learn More
+    - [OPERA DSWx-HLS product page (PO.DAAC)](https://podaac.jpl.nasa.gov/dataset/OPERA_L3_DSWX-HLS_V1)
+    - [OPERA project](https://www.jpl.nasa.gov/go/opera)
+    - [DSWx-HLS on the AWS Registry of Open Data](https://registry.opendata.aws/nasa-operal3dswx-hlsv1/)
+  </Prose>
+</Block>
