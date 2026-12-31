@@ -1,0 +1,113 @@
+---
+id: gpm-imerg-daily-late
+name: 'GPM IMERG Late Daily Precipitation'
+featured: true
+description: "Near-real-time global daily precipitation at 0.1° from NASA's Integrated Multi-satellitE Retrievals for GPM (IMERG) Late Run, version 07. Tiled on the fly from NASA Earthdata Cloud through titiler-cmr."
+media:
+  src: /images/dataset/imerg--dataset-cover.jpg
+  alt: GPM IMERG daily precipitation over the Gulf of Mexico and western Atlantic on October 9, 2024, showing Hurricane Milton
+  author:
+    name: NASA GES DISC
+    url: https://disc.gsfc.nasa.gov/
+taxonomy:
+  - name: Source
+    values:
+      - NASA
+  - name: Topics
+    values:
+      - Water Resources
+      - Floods
+      - Climate
+infoDescription: |
+  ::markdown
+    - Temporal Extent: January 1, 1998 - present
+    - Temporal Resolution: Daily
+    - Spatial Extent: Global
+    - Spatial Resolution: 0.1° (~10 km)
+    - Data Units: mm/day
+    - Data Type: Near-real-time Level-3 product (Late Run)
+layers:
+  - id: gpm-imerg-daily-late-precipitation
+    type: cmr
+    stacCol: GPM_3IMERGDL_07
+    stacApiEndpoint: "https://cmr.earthdata.nasa.gov/stac/GES_DISC"
+    tileApiEndpoint: "https://staging.openveda.cloud/api/titiler-cmr/WebMercatorQuad/tilejson.json"
+    name: Daily Precipitation (Late Run)
+    description: Daily mean precipitation from the multi-satellite IMERG Late Run, version 07.
+    time_density: day
+    zoomExtent:
+      - 0
+      - 12
+    sourceParams:
+      concept_id: C2723754859-GES_DISC
+      backend: xarray
+      variable: precipitation
+      colormap_name: gnbu
+      rescale:
+        - 0
+        - 100
+      maxzoom: 12
+    legend:
+      type: gradient
+      unit:
+        label: mm/day
+      min: "0"
+      max: "100"
+      stops:
+        - "#f7fcf0"
+        - "#e0f3db"
+        - "#ccebc5"
+        - "#a8ddb5"
+        - "#7bccc4"
+        - "#4eb3d3"
+        - "#2b8cbe"
+        - "#0868ac"
+        - "#084081"
+---
+
+<Block>
+  <Prose>
+    **IMERG** (Integrated Multi-satellitE Retrievals for GPM) is NASA's flagship global precipitation product. It merges passive microwave precipitation estimates from the [Global Precipitation Measurement (GPM)](https://gpm.nasa.gov/) constellation with infrared estimates from geostationary satellites, all intercalibrated to the GPM Core Observatory. This dataset is the **daily Late Run** of version 07, which is produced in near real time and suits monitoring of recent events.
+
+    IMERG runs in three streams: Early and Late in near real time, and Final months later with monthly gauge calibration. Use the Final Run for climate research and the Late Run for recent events. The tiles are rendered on request from the original files in Earthdata Cloud by titiler-cmr.
+
+    ## Dataset Details
+    - **Temporal Extent:** January 1, 1998 - present
+    - **Temporal Resolution:** Daily (aggregated from half-hourly retrievals)
+    - **Spatial Extent:** Global
+    - **Spatial Resolution:** 0.1° × 0.1° (~10 km)
+    - **Data Units:** mm/day
+    - **Format:** NetCDF4
+    - **CMR Concept ID:** `C2723754859-GES_DISC`
+  </Prose>
+  <Figure>
+    <Map
+      datasetId='gpm-imerg-daily-late'
+      layerId='gpm-imerg-daily-late-precipitation'
+      dateTime='2024-10-09'
+      zoom={4}
+      center={[-80, 25]}
+    />
+    <Caption
+      attrAuthor='NASA GES DISC'
+      attrUrl='https://disc.gsfc.nasa.gov/'
+    >
+      Daily precipitation on October 9, 2024, as Hurricane Milton approached the west coast of Florida. Hurricane Leslie is visible in the central Atlantic.
+    </Caption>
+  </Figure>
+</Block>
+
+<Block>
+  <Prose>
+    ## Common Applications
+    IMERG supports flood and landslide early warning, drought monitoring, agriculture, water resource management, tropical cyclone rainfall analysis, and validation of weather and climate models. It is often the only consistent precipitation record over oceans and regions with sparse rain gauges.
+
+    ## Source and Attribution
+    IMERG is produced by the NASA GPM mission and distributed by the [Goddard Earth Sciences Data and Information Services Center (GES DISC)](https://disc.gsfc.nasa.gov/). It is freely available under the [NASA Earth science data policy](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies).
+
+    ## Learn More
+    - [GPM_3IMERGDL v07 product page (GES DISC)](https://disc.gsfc.nasa.gov/datasets/GPM_3IMERGDL_07/summary)
+    - [IMERG overview (NASA GPM)](https://gpm.nasa.gov/data/imerg)
+    - [GPM IMERG on the AWS Registry of Open Data](https://registry.opendata.aws/nasa-gpm3imergdf/)
+  </Prose>
+</Block>
