@@ -1,0 +1,111 @@
+---
+id: mur-sst
+name: 'MUR Global Sea Surface Temperature (GHRSST L4, 1 km)'
+featured: true
+description: "Daily, gap-free global sea surface temperature at 0.01° from NASA JPL's Multi-scale Ultra-high Resolution (MUR) analysis, which fuses infrared and microwave satellite observations. Tiled on the fly from NASA Earthdata Cloud through titiler-cmr."
+media:
+  src: /images/dataset/mur--dataset-cover.jpg
+  alt: MUR sea surface temperature over the western North Atlantic and Gulf of Mexico on October 9, 2024
+  author:
+    name: NASA JPL PO.DAAC
+    url: https://podaac.jpl.nasa.gov/
+taxonomy:
+  - name: Source
+    values:
+      - NASA
+      - JPL
+  - name: Topics
+    values:
+      - Oceans
+      - Climate
+infoDescription: |
+  ::markdown
+    - Temporal Extent: May 31, 2002 - present
+    - Temporal Resolution: Daily
+    - Spatial Extent: Global oceans
+    - Spatial Resolution: 0.01° (~1 km)
+    - Data Units: Kelvin
+    - Data Type: Science-grade Level-4 analysis
+layers:
+  - id: mur-sst-analysed
+    type: cmr
+    stacCol: MUR-JPL-L4-GLOB-v4.1_4.1
+    stacApiEndpoint: "https://cmr.earthdata.nasa.gov/stac/POCLOUD"
+    tileApiEndpoint: "https://staging.openveda.cloud/api/titiler-cmr/WebMercatorQuad/tilejson.json"
+    name: Analysed Sea Surface Temperature
+    description: Daily foundation sea surface temperature (analysed_sst) in Kelvin.
+    time_density: day
+    zoomExtent:
+      - 0
+      - 12
+    sourceParams:
+      concept_id: C1996881146-POCLOUD
+      backend: xarray
+      variable: analysed_sst
+      colormap_name: thermal
+      rescale:
+        - 271
+        - 305
+      maxzoom: 12
+    legend:
+      type: gradient
+      unit:
+        label: K
+      min: "271"
+      max: "305"
+      stops:
+        - "#042333"
+        - "#2c3395"
+        - "#744992"
+        - "#b15f82"
+        - "#eb7958"
+        - "#fbb43d"
+        - "#e8fa5b"
+---
+
+<Block>
+  <Prose>
+    The **Multi-scale Ultra-high Resolution (MUR) Sea Surface Temperature** analysis is a daily, gap-free, global map of foundation sea surface temperature (SST) at 0.01° resolution, about 1 km. It is produced by NASA's Jet Propulsion Laboratory under the [Group for High Resolution Sea Surface Temperature (GHRSST)](https://www.ghrsst.org/) framework and distributed by the [PO.DAAC](https://podaac.jpl.nasa.gov/).
+
+    MUR blends infrared and passive microwave SST retrievals from several satellite sensors, including MODIS, AMSR2 and AVHRR, with in situ observations. A multi-resolution variational analysis keeps fine-scale ocean features such as fronts, eddies and upwelling filaments where infrared data are available, and fills cloud gaps from microwave data. The tiles are rendered on request from the original NetCDF files in Earthdata Cloud by titiler-cmr.
+
+    ## Dataset Details
+    - **Temporal Extent:** May 31, 2002 - present
+    - **Temporal Resolution:** Daily
+    - **Spatial Extent:** Global oceans
+    - **Spatial Resolution:** 0.01° × 0.01° (~1 km)
+    - **Data Units:** Kelvin
+    - **Variables:** `analysed_sst`, `analysis_error`, `sea_ice_fraction`, `mask`
+    - **Format:** NetCDF4
+    - **CMR Concept ID:** `C1996881146-POCLOUD`
+  </Prose>
+  <Figure>
+    <Map
+      datasetId='mur-sst'
+      layerId='mur-sst-analysed'
+      dateTime='2024-10-09'
+      zoom={3}
+      center={[-70, 30]}
+    />
+    <Caption
+      attrAuthor='NASA JPL PO.DAAC'
+      attrUrl='https://podaac.jpl.nasa.gov/'
+    >
+      MUR sea surface temperature on October 9, 2024. The Gulf Stream separates from the US East Coast near Cape Hatteras, and the Gulf of Mexico sits above 300 K ahead of Hurricane Milton.
+    </Caption>
+  </Figure>
+</Block>
+
+<Block>
+  <Prose>
+    ## Common Applications
+    MUR SST is used for hurricane intensity forecasting, marine heatwave and coral bleaching monitoring, fisheries, coastal upwelling studies, and as a lower boundary condition for weather and climate models. Its 1 km grid makes it one of the few global SST analyses that resolves coastal and mesoscale features.
+
+    ## Source and Attribution
+    MUR SST v4.1 is produced by JPL, California Institute of Technology, and is freely available under the [NASA Earth science data policy](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies).
+
+    ## Learn More
+    - [MUR-JPL-L4-GLOB-v4.1 product page (PO.DAAC)](https://podaac.jpl.nasa.gov/dataset/MUR-JPL-L4-GLOB-v4.1)
+    - [MUR SST on the AWS Registry of Open Data](https://registry.opendata.aws/nasa-mur-jpl-l4-glob-v41/)
+  </Prose>
+</Block>
