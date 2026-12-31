@@ -156,6 +156,8 @@ jobs:
         run: yarn e2e
         env:
           NEXT_PUBLIC_MAPBOX_TOKEN: ${{ secrets.NEXT_PUBLIC_MAPBOX_TOKEN }}
+          # Placeholder: the Sign-in test mocks this host, nothing is requested.
+          NEXT_PUBLIC_AUTH_DOMAIN: https://auth.example.test
 
       - name: Upload E2E results (HTML report of this run)
         if: always()
