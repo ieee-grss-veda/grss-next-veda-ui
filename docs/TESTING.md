@@ -60,18 +60,25 @@ The exploration page and the map blocks in stories/dataset pages need `NEXT_PUBL
 - **Locally**, without it those tests are **skipped** with a message saying so (they are not silently passed). Set it in `.env.local`.
 - **In CI**, a missing token **fails the run** before the app is built, so map coverage cannot be dropped unnoticed. Add the token as the `NEXT_PUBLIC_MAPBOX_TOKEN` repository secret (Settings → Secrets and variables → Actions). Pull requests from forks cannot read secrets; set `E2E_ALLOW_NO_MAPBOX=1` to run without the map tests on purpose.
 
+### Auth domain
+
+The header "Sign-in" link needs `NEXT_PUBLIC_AUTH_DOMAIN` (the Keycloak base URL) **at build time**; without it the link is a dead `#`. The test mocks the login page, so Keycloak does not have to be running and no account is needed.
+
+- **Locally**, without it the Sign-in test is **skipped**. Set it in `.env.local`, for example `http://localhost:8080`.
+- **In CI**, a missing value **fails the run**. `checks.yml` sets a placeholder host.
+
 ## Required verification per page
 
 Each page in `e2e/pages.ts` is checked for:
 
-| Check                | Spec                | Details                                                                                                                                                                   |
-| -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loads without errors | `smoke.e2e.ts`      | HTTP 200, a `<title>`, and **no uncaught errors or console errors** (enforced for every test by `e2e/fixtures.ts`)                                                        |
-| Key content renders  | `smoke.e2e.ts`      | The page's main heading/element and, for client-only pages, content that proves hydration (catalog cards, story cards)                                                    |
-| Unknown routes       | `smoke.e2e.ts`      | Bad slugs, unknown apps and datasets return HTTP 404 with the 404 page                                                                                                    |
-| Navigation and links | `navigation.e2e.ts` | Header links (desktop and the mobile menu), logo, footer, catalog card → dataset, story card → story, "Explore" → viz app or exploration, `/exploration?search=` redirect |
-| Dark mode            | `theme.e2e.ts`      | Toggle sets `html.dark` and `localStorage.theme`, persists across reload and navigation, toggles back                                                                     |
-| Accessibility        | `a11y.e2e.ts`       | axe (WCAG 2.1 A/AA) in light and dark mode on non-map pages; fails on new `serious`/`critical` violations                                                                 |
+| Check                | Spec                | Details                                                                                                                                                                               |
+| -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loads without errors | `smoke.e2e.ts`      | HTTP 200, a `<title>`, and **no uncaught errors or console errors** (enforced for every test by `e2e/fixtures.ts`)                                                                    |
+| Key content renders  | `smoke.e2e.ts`      | The page's main heading/element and, for client-only pages, content that proves hydration (catalog cards, story cards)                                                                |
+| Unknown routes       | `smoke.e2e.ts`      | Bad slugs, unknown apps and datasets return HTTP 404 with the 404 page                                                                                                                |
+| Navigation and links | `navigation.e2e.ts` | Header links and Sign-in (desktop and the mobile menu), logo, footer, catalog card → dataset, story card → story, "Explore" → viz app or exploration, `/exploration?search=` redirect |
+| Dark mode            | `theme.e2e.ts`      | Toggle sets `html.dark` and `localStorage.theme`, persists across reload and navigation, toggles back                                                                                 |
+| Accessibility        | `a11y.e2e.ts`       | axe (WCAG 2.1 A/AA) in light and dark mode on non-map pages; fails on new `serious`/`critical` violations                                                                             |
 
 | Page           | Route                                                                  |
 | -------------- | ---------------------------------------------------------------------- |

@@ -30,3 +30,14 @@ if (
       'E2E_ALLOW_NO_MAPBOX=1 to skip those tests on purpose.',
   );
 }
+
+/** Keycloak base URL the header "Sign-in" link was built with. Without it the
+ * link is a dead `#`. Its tests are skipped locally and fail the run in CI. */
+export const AUTH_DOMAIN = process.env.NEXT_PUBLIC_AUTH_DOMAIN?.trim() ?? '';
+
+export const NO_AUTH_REASON =
+  'NEXT_PUBLIC_AUTH_DOMAIN is not set (in .env.local, or on the e2e step in .github/workflows/checks.yml), so the Sign-in link goes nowhere';
+
+if (process.env.CI && !AUTH_DOMAIN) {
+  throw new Error(NO_AUTH_REASON);
+}

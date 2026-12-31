@@ -1,6 +1,11 @@
 import type { Page } from '@playwright/test';
 import { test, expect, waitForHydration } from './fixtures';
-import { HAS_MAPBOX_TOKEN, NO_MAPBOX_REASON } from './env';
+import {
+  AUTH_DOMAIN,
+  HAS_MAPBOX_TOKEN,
+  NO_AUTH_REASON,
+  NO_MAPBOX_REASON,
+} from './env';
 import { expectKnownBug } from './known-issues';
 import { VIZ_APP_500, card } from './pages';
 
@@ -44,6 +49,29 @@ test.describe('header navigation', () => {
       await expect(page).toHaveURL(new RegExp(`${link.path}(\\?|$)`));
     });
   }
+
+  // Runs on desktop (header) and mobile (menu). The login page is mocked, so
+  // this checks where the link leads without needing Keycloak or an account.
+  test('"Sign-in" goes to the Keycloak account page', async ({ page }) => {
+    test.skip(!AUTH_DOMAIN, NO_AUTH_REASON);
+    const accountUrl = `${AUTH_DOMAIN}/realms/veda/account/applications`;
+    await page.route(accountUrl, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<h1>Mock login</h1>' }),
+    );
+    await gotoHydrated(page, '/');
+
+    let header = page.getByRole('navigation', { name: 'Main navigation' });
+    if (isMobile(page)) {
+      await page.getByRole('button', { name: 'Open menu' }).click();
+      header = page.getByRole('dialog');
+    }
+    await header.getByRole('link', { name: 'Sign-in', exact: true }).click();
+
+    await expect(page).toHaveURL(accountUrl);
+    await expect(
+      page.getByRole('heading', { name: 'Mock login' }),
+    ).toBeVisible();
+  });
 
   test('logo goes home', async ({ page }) => {
     await gotoHydrated(page, '/about');
